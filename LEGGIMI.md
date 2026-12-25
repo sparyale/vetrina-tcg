@@ -239,6 +239,10 @@ Per tutte le carte che esistono anche in **1ª edizione** (Set Base, Jungle, Fos
 versioni si chiamano **Unlimited** (es. «Holo · Unlimited»). La ricerca eBay aggiunge «unlimited» o «1st edition»
 e scarta le vendite dell'altra tiratura. Le carte già in collezione vengono aggiornate da sole all'apertura dell'app.
 
+**Carte giapponesi.** TCGdex non segna mai la 1ª edizione per il giapponese: l'app la aggiunge per i set delle serie
+Neo, VS, web, e-Card (E1–E5, es. «地図にない町»), ADV, PCG, LEGEND, BW, XY e Sun & Moon.
+Non per il primo set base (PMCG) e non da Spada e Scudo in poi, dove le carte giapponesi non hanno la 1ª edizione.
+
 ## Set Base inglese: Shadowless
 
 Per le carte del **Set Base inglese** (solo inglese: le altre lingue non hanno queste tirature) puoi scegliere:

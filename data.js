@@ -125,6 +125,7 @@ const API = (() => {
   // carta senza immagine TCGdex: prima le scansioni giapponesi (Limitless), poi TCGplayer, poi Scrydex
   // (Scrydex per alcune carte, es. Classic Collection del 30°, mostra solo il retro)
   const withImg = (lang, c) => {
+    if (c) c._lang = lang; // lingua in cui è stata letta (serve per la 1ª edizione giapponese)
     if (c && !c.image) {
       const e = extImage(lang, c.id), pid = tcgProductId(c);
       c.image = e && e.startsWith('ext:l:') ? e : pid ? 'ext:t:' + pid : e || c.image;
@@ -220,6 +221,11 @@ const API = (() => {
   // Tutte le versioni collezionabili di una carta (per il master set).
   // Standard: normale / reverse / holo / 1ª ed. + reverse a motivo Poké Ball e Master Ball.
   // Speciali: timbri, reverse Cosmo e simili (da confezioni promozionali).
+  // Set giapponesi stampati anche in 1ª edizione (TCGdex non lo segna mai per il giapponese):
+  // Neo, VS, web, e-Card (E1–E5), ADV, PCG, LEGEND, BW, XY e Sun & Moon. Non il primo set base (PMCG)
+  // e non da Spada e Scudo in poi; esclusi i set promo/speciali con la «p» finale (SM1p…).
+  const JA_FIRST = /^(neo[1-4]|VS1|web1|E[1-5]|ADV[1-5]|PCG\d+|L\d[ab]?|LL|BW\d+[ab]?|DS|SC|EBB|XY\d+[ab]?|CP\d|SM\d+[a-oq-zA-Z+]?|sm2\+)$/;
+  const jaFirst = card => card && card._lang === 'ja' && JA_FIRST.test((card.set && card.set.id) || setIdOf(card));
   function slotsForCard(card, includeSpecial) {
     const out = [];
     const v = card.variants || {};
@@ -255,6 +261,7 @@ const API = (() => {
       if (i >= 0) out.splice(i, 1);
     }
     if (!out.length) out.push({ variant: 'normal', finish: null, special: false });
+    if (jaFirst(card) && !out.some(s => s.variant === 'firstEdition')) out.push({ variant: 'firstEdition', finish: null, special: false });
     // carta con 1ª edizione: le altre versioni sono "Unlimited"
     if (out.some(s => s.variant === 'firstEdition')) out.forEach(s => { s.has1st = true; });
     return out;
