@@ -46,7 +46,9 @@ Con l'app in modalità test Google può chiedere di nuovo l'accesso ogni tanto: 
 3. Fai lo stesso sul PC: ogni modifica viene inviata a Drive dopo pochi secondi; all'apertura l'app scarica la copia più recente.
    Anche quando torni sull'app (es. riaperta sul telefono senza ricaricarla) scarica subito le modifiche fatte altrove.
 4. L'accesso a Google dura circa un'ora: quando scade compare in basso la barra **«Accesso a Google Drive scaduto»**.
-   Finché non tocchi **Ricollega**, le modifiche restano solo su quel dispositivo; dopo il tocco partono subito per Drive.
+   Basta toccare un punto qualsiasi della pagina: l'accesso si rinnova da solo (si apre e si chiude una finestrella di Google)
+   e le modifiche partono per Drive. Se Chrome blocca la finestrella, consenti i popup per il sito. Se Drive dà errore
+   compare la barra «Sincronizzazione non riuscita» con il motivo e il pulsante **Riprova**.
    Se hai modificato su due dispositivi senza sincronizzare, l'app ti chiede quale copia tenere.
 
 ### Portare la collezione dall'estensione alla versione web

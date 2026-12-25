@@ -482,11 +482,23 @@ function driveBtnHtml() {
 // finché non tocchi «Ricollega» (Google chiede il tocco per rinnovare l'accesso).
 function renderDriveBar() {
   let bar = document.getElementById('driveBar');
-  const show = DRIVE.configured() && DRIVE.everSynced() && DRIVE.status.state === 'needLogin';
+  const st = DRIVE.status.state;
+  const show = DRIVE.configured() && DRIVE.everSynced() && (st === 'needLogin' || st === 'error');
   if (!show) { if (bar) bar.remove(); return; }
   if (!bar) { bar = document.createElement('div'); bar.id = 'driveBar'; bar.className = 'drivebar'; document.body.appendChild(bar); }
-  bar.innerHTML = `${icon('cloud')}<span>${t('drive_bar')}</span><button class="btn primary sm" data-act="drive-sync">${t('drive_relink')}</button>`;
+  // errore (es. Drive non raggiungibile o permesso negato): lo dice, con il motivo, invece di restare in silenzio
+  const msg = st === 'error' ? `${t('drive_barErr')}${DRIVE.status.msg ? ` (${esc(DRIVE.status.msg)})` : ''}` : t('drive_bar');
+  bar.innerHTML = `${icon('cloud')}<span>${msg}</span><button class="btn primary sm" data-act="drive-sync">${st === 'error' ? t('drive_retry') : t('drive_relink')}</button>`;
 }
+// Accesso scaduto (dura circa un'ora): Google lo rinnova solo dopo un tocco, quindi il primo tocco sulla pagina
+// lo rinnova da solo (una finestrella di Google si apre e si chiude) e poi sincronizza. Al massimo una volta al minuto.
+let autoRenewAt = 0;
+document.addEventListener('click', e => {
+  if (DRIVE.status.state !== 'needLogin' || !DRIVE.configured() || !DRIVE.everSynced()) return;
+  if (e.target.closest('[data-act="drive-sync"]') || Date.now() - autoRenewAt < 60000) return;
+  autoRenewAt = Date.now();
+  DRIVE.login().then(() => DRIVE.sync()).catch(() => renderDriveState());
+}, true);
 function renderDriveState() {
   renderDriveBar();
   const b = $('#driveBtn');
