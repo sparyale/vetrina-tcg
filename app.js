@@ -1676,6 +1676,31 @@ async function openCard(lang, id, uidv, slot) {
     if (base && M && M.draft === draft) { draft.image = base; const im = $('#modal .holo img'); if (im) { im.src = img(base, 'high'); im.parentElement.classList.remove('ph'); } }
   }
 }
+// Cambio lingua di una carta (es. comprata come inglese, in realtà è italiana): stessa carta nell'altra lingua.
+// Cambiano nome, set, immagine e prezzi; restano versione, condizione, voto, quantità, acquisto e note.
+async function switchCardLang(nl) {
+  const d = M && M.draft;
+  if (!d || nl === d.lang) return;
+  M.langBusy = true; renderModal();
+  let card = null;
+  try { card = await API.getCard(nl, d.cardId); } catch { /* non trovata */ }
+  if (!M || M.draft !== d) return;
+  M.langBusy = false;
+  if (!card) { toast(t('lang_missing').replace('{l}', t('lang_' + nl))); renderModal(); return; }
+  const f = draftFromCard(card, nl);
+  Object.assign(d, { lang: nl, name: f.name, setName: f.setName, official: f.official, rarity: f.rarity || d.rarity, image: card.image || null });
+  // la ricerca eBay automatica si rifà nella nuova lingua (quella scritta a mano resta)
+  if (d.ebay && d.ebay.custom !== true) delete d.ebay;
+  const pp = API.pricing(card, d.variant, d.finish); d.cm = pp.cm; d.tcgp = pp.tcg || null; d.pricesAt = Date.now();
+  d.cmOpt = minOpt(card, d);
+  M.card = card;
+  renderModal();
+  toast(t('lang_changed').replace('{l}', t('lang_' + nl)));
+  if (!d.image) {
+    const base = await API.fallbackImage(nl, d.setId, d.localId);
+    if (base && M && M.draft === d) { d.image = base; renderModal(); }
+  }
+}
 function closeModal() { M = null; $('#modal').innerHTML = ''; document.body.classList.remove('noscroll'); }
 
 // Ricerca eBay: nome del Pokémon (in inglese per le carte giapponesi, come le scrivono i venditori),
@@ -1884,6 +1909,7 @@ function renderModal() {
             <label class="field"><span>${t('language')}</span><select class="inp" name="clang">${CARD_LANGS.map(l => `<option value="${l}" ${d.lang === l ? 'selected' : ''}>${LANG_BADGE[l]} · ${t('lang_' + l)}</option>`).join('')}</select></label>
           </div>` : ''}
           <div class="fgrid">
+            ${!extra && d.cardId ? `<label class="field"><span>${t('language')}</span><select class="inp" name="tlang" data-act-change="card-lang" ${M.langBusy ? 'disabled' : ''}>${CARD_LANGS.map(l => `<option value="${l}" ${d.lang === l ? 'selected' : ''}>${LANG_BADGE[l]} · ${t('lang_' + l)}</option>`).join('')}</select></label>` : ''}
             <label class="field"><span>${t('variant')}</span><select class="inp" name="variant">${slots.map(s => `<option value="${esc(slotKey(s))}" data-fl="${esc(s.finishLabel || '')}" ${slotKey(s) === slotKey(d) ? 'selected' : ''}>${esc(variantLabel(s))}</option>`).join('')}</select></label>
             <label class="field"><span>${t('condition')}</span><select class="inp" name="condition">${CONDS.map(c => `<option value="${c}" ${d.condition === c ? 'selected' : ''}>${c} – ${t('cond_' + c)}</option>`).join('')}</select></label>
             <label class="field"><span>${t('graded')}</span><select class="inp" name="gco"><option value="">${t('gradeNone')}</option>${GRADERS.map(g => `<option ${d.grade && d.grade.co === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
@@ -2285,6 +2311,7 @@ document.addEventListener('change', async e => {
   if (el.dataset.actChange === 'master-special') {
     const m = MS && findMaster(MS.lang, MS.setId); if (m) { m.special = el.checked; save(); render(); } return;
   }
+  if (el.dataset.actChange === 'card-lang') { readCopyForm(); switchCardLang(el.value); return; }
   if (el.closest('form[data-form="copy"]')) {
     readCopyForm(); renderModal(); return;
   }

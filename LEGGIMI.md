@@ -67,6 +67,11 @@ Quando vuoi, premi **Scansiona prezzi** (in alto sul PC, in cima alla *Collezion
 scarica i prezzi Cardmarket di tutte le carte da TCGdex. Accanto al totale vedi la data dell'ultima scansione («prezzi del …»).
 I prezzi eBay e i minimi Cardmarket per lingua restano manuali: apri il link dalla scheda della carta e scrivi il prezzo.
 
+### Cambiare la lingua di una carta in collezione
+Apri la carta e, in **La tua copia**, scegli un'altra **Lingua**, poi premi **Salva**.
+Nome, set, immagine e prezzi passano alla stessa carta nella nuova lingua; versione, condizione, voto, quantità,
+acquisto e note restano. Se la carta non esiste in quella lingua compare un avviso e non cambia nulla.
+
 ### Cercare le versioni reverse holo e timbrate
 In **Aggiungi carte**, sotto la barra di ricerca, scegli **Reverse holo e timbrate** (oppure scrivi
 `reverse`, `rev` o `timbrata` nella ricerca, es. «pikachu reverse»).
