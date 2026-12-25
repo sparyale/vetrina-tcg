@@ -70,7 +70,12 @@ I prezzi eBay e i minimi Cardmarket per lingua restano manuali: apri il link dal
 ### Cambiare la lingua di una carta in collezione
 Apri la carta e, in **La tua copia**, scegli un'altra **Lingua**, poi premi **Salva**.
 Nome, set, immagine e prezzi passano alla stessa carta nella nuova lingua; versione, condizione, voto, quantità,
-acquisto e note restano. Se la carta non esiste in quella lingua compare un avviso e non cambia nulla.
+acquisto e note restano.
+
+**Set incompleti nel catalogo.** TCGdex, il catalogo usato dall'app, in molte lingue ha i set vecchi vuoti o incompleti
+(in italiano quasi tutto da Neo a HeartGold SoulSilver, es. Aquapolis; anche spagnolo e portoghese hanno molti buchi).
+Per questi set l'app usa la stessa carta in inglese (nome e immagine inglesi) con il nome del set nella lingua scelta:
+così si trovano nella ricerca, nelle espansioni e nei master set, e si può cambiare la lingua delle carte.
 
 ### Cercare le versioni reverse holo e timbrate
 In **Aggiungi carte**, sotto la barra di ricerca, scegli **Reverse holo e timbrate** (oppure scrivi

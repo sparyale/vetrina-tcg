@@ -132,9 +132,19 @@ const API = (() => {
     return c;
   };
 
+  // TCGdex in molte lingue ha i set vecchi vuoti o incompleti (in italiano quasi tutto da Neo a HeartGold SoulSilver,
+  // es. Aquapolis: 0 carte su 147). Le carte che mancano si prendono dalla versione inglese (è la stessa carta),
+  // con il nome del set nella lingua scelta. Vale per ricerca, schede, espansioni, master set e cambio lingua.
   async function decorate(lang, url) {
-    const [cards, sets] = await Promise.all([json(url), setsMap(lang)]);
-    return (cards || []).filter(c => !isPocket(setIdOf(c))).map(c => {
+    const [cards0, sets] = await Promise.all([json(url), setsMap(lang)]);
+    let cards = cards0 || [];
+    if (lang !== 'en' && url.startsWith(`${BASE}/${lang}/cards?`)) {
+      const en = await json(url.replace(`${BASE}/${lang}/`, `${BASE}/en/`)).catch(() => null);
+      const have = new Set(cards.map(c => c.id));
+      // solo per i set che esistono in quella lingua (TCGdex li elenca) ma senza quella carta
+      cards = cards.concat((en || []).filter(c => !have.has(c.id) && sets.has(setIdOf(c))));
+    }
+    return cards.filter(c => !isPocket(setIdOf(c))).map(c => {
       const setId = setIdOf(c);
       const s = sets.get(setId);
       // (Scrydex no: senza dettagli della carta non si sa se c'è l'immagine TCGplayer, la cerca il ripiego)
@@ -145,8 +155,34 @@ const API = (() => {
   // Tutte le carte di un Pokémon (numero del Pokédex) in una lingua, qualunque sia il nome stampato
   const searchDex = (lang, dexId) => decorate(lang, `${BASE}/${lang}/cards?dexId=eq:${dexId}`);
 
-  const getCard = (lang, id) => json(`${BASE}/${lang}/cards/${encodeURIComponent(id)}`).then(c => withImg(lang, c));
-  const getSet = (lang, id) => json(`${BASE}/${lang}/sets/${encodeURIComponent(id)}`).then(s => { if (s && s.cards) s.cards.forEach(c => withImg(lang, c)); return s; });
+  const rawCard = (lang, id) => json(`${BASE}/${lang}/cards/${encodeURIComponent(id)}`);
+  const rawSet = (lang, id) => json(`${BASE}/${lang}/sets/${encodeURIComponent(id)}`);
+  async function getCard(lang, id) {
+    let c = await rawCard(lang, id);
+    if (!c && lang !== 'en') {
+      const en = await rawCard('en', id);
+      if (en) {
+        const ls = en.set ? await rawSet(lang, en.set.id).catch(() => null) : null;
+        c = { ...en, fromLang: 'en', set: en.set ? { ...en.set, name: (ls && ls.name) || en.set.name } : en.set };
+      }
+    }
+    return withImg(lang, c);
+  }
+  async function getSet(lang, id) {
+    let s = await rawSet(lang, id);
+    if (lang !== 'en') {
+      const en = await rawSet('en', id).catch(() => null);
+      const mine = (s && s.cards) || [];
+      if (en && en.cards && mine.length < en.cards.length) {
+        const have = new Set(mine.map(c => c.id)), pos = new Map(en.cards.map((c, i) => [c.id, i]));
+        const cards = mine.concat(en.cards.filter(c => !have.has(c.id)).map(c => ({ ...c, fromLang: 'en' })));
+        cards.sort((a, b) => (pos.has(a.id) ? pos.get(a.id) : 1e6) - (pos.has(b.id) ? pos.get(b.id) : 1e6));
+        s = { ...(s || en), name: (s && s.name) || en.name, cardCount: { ...((s && s.cardCount) || {}), ...en.cardCount, official: (s && s.cardCount && s.cardCount.official) || en.cardCount.official }, cards };
+      }
+    }
+    if (s && s.cards) s.cards = s.cards.map(c => withImg(lang, { ...c }));
+    return s;
+  }
 
   // Immagine mancante nella lingua scelta: database locale, poi quella inglese (stesso id), poi nessuna.
   const serieCache = new Map();
